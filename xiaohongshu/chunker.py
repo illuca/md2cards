@@ -158,7 +158,8 @@ def _process_bold_formatting(elements: List[Element]):
 
 
 def chunk_elements(elements: List[Element], max_height: float,
-                   estimate_height_func, template, safety_margin: float = 0.05) -> List[Chunk]:
+                   estimate_height_func, template, safety_margin: float = 0.05,
+                   skip_empty_elements: bool = False) -> List[Chunk]:
     """
     Group elements into chunks that fit within max_height.
 
@@ -175,6 +176,7 @@ def chunk_elements(elements: List[Element], max_height: float,
         estimate_height_func: Function to estimate element height
         template: Template object with padding and spacing info
         safety_margin: Safety factor (0.05 = 5% margin)
+        skip_empty_elements: If True, skip empty elements entirely (for density optimization)
 
     Returns:
         List of Chunk objects
@@ -192,12 +194,18 @@ def chunk_elements(elements: List[Element], max_height: float,
     while i < len(elements):
         elem = elements[i]
 
-        # Skip empty elements in height calculation but track for spacing
+        # Handle empty elements based on skip_empty_elements flag
         if elem.type == "empty":
-            empty_space = template.fonts["normal"]["size"] * template.spacing["paragraph"]
-            current_height += empty_space
-            i += 1
-            continue
+            if skip_empty_elements:
+                # Skip entirely when optimizing for density
+                i += 1
+                continue
+            else:
+                # Normal behavior: add spacing
+                empty_space = template.fonts["normal"]["size"] * template.spacing["paragraph"]
+                current_height += empty_space
+                i += 1
+                continue
 
         # Estimate this element's height
         elem_height = estimate_height_func(elem, template)
@@ -205,18 +213,14 @@ def chunk_elements(elements: List[Element], max_height: float,
         # Check if this is a major heading (h1 or h2)
         is_major_heading = elem.type == "heading" and elem.level in [1, 2]
 
-        # Only start new chunk at major heading if current chunk is quite full
-        # or if heading + content won't fit
+        # Only start new chunk at major heading if heading + content won't fit
         if is_major_heading and current_chunk.elements:
             # Estimate space needed for heading + minimal content (e.g., 200px for content)
             min_content_space = 200
             space_needed = elem_height + min_content_space
-            current_fullness = current_height / effective_max_height
 
-            # Start new chunk if either:
-            # 1. Current chunk is >50% full, OR
-            # 2. Heading + minimal content won't fit
-            if current_fullness > 0.5 or (current_height + space_needed > effective_max_height):
+            # Start new chunk only if heading + minimal content won't fit
+            if current_height + space_needed > effective_max_height:
                 # Save current chunk
                 current_chunk.estimated_height = current_height + template.padding["bottom"]
                 chunks.append(current_chunk)

@@ -5,6 +5,7 @@ Convert markdown text to beautifully formatted images optimized for Xiaohongshu 
 ## Features
 
 - **Text-First Architecture**: Intelligently chunks markdown content before rendering for better pagination control
+- **Auto-Optimization**: Automatically fit content within image count limits (e.g., Xiaohongshu's 18-image limit)
 - **Template System**: Three built-in templates (minimal, bold, colorful) with custom template support
 - **Preview Mode**: Visualize chunk boundaries before rendering
 - **CJK Support**: Proper handling of Chinese, Japanese, and Korean text
@@ -60,6 +61,25 @@ This will:
 
 Shows a text preview of how content will be chunked, then prompts for confirmation.
 
+### Fit Content Within Image Limit
+
+Xiaohongshu has an 18-image limit per post. Automatically optimize your content to fit:
+
+```bash
+# Automatically reduce fonts/padding to fit in 18 images
+.venv/bin/python xiaohongshu.py your_post.md --max-images 18
+
+# Works with any target
+.venv/bin/python xiaohongshu.py your_post.md --max-images 10
+```
+
+The optimizer will:
+- Reduce font sizes proportionally (minimum 28px for readability)
+- Reduce padding (minimum 40px per side)
+- Tighten line and paragraph spacing
+- Skip empty lines entirely
+- Preserve image dimensions (1080×1440px)
+
 ### Using Different Templates
 
 ```bash
@@ -74,6 +94,16 @@ Shows a text preview of how content will be chunked, then prompts for confirmati
 ```
 
 ## Command-Line Options
+
+### Optimization Options
+
+```bash
+# Fit content within maximum number of images (Xiaohongshu limit: 18)
+.venv/bin/python xiaohongshu.py post.md --max-images 18
+
+# Preview optimization results before rendering
+.venv/bin/python xiaohongshu.py post.md --max-images 18 --preview
+```
 
 ### Output Options
 
@@ -120,7 +150,7 @@ The formatter supports basic markdown syntax:
 
 - **Headings**: `# H1`, `## H2`, `### H3`
 - **Paragraphs**: Text blocks separated by blank lines
-- **Lists**: Lines starting with `- ` or `* `
+- **Lists**: Bullet lists (`- ` or `* `) and numbered lists (`1. `, `2. `)
 - **Bold text**: `**bold**` or `__bold__`
 
 ## Templates

@@ -15,6 +15,7 @@ from xiaohongshu.templates import load_template, save_template, create_default_t
 from xiaohongshu.estimator import estimate_element_height
 from xiaohongshu.renderer import render_chunks
 from xiaohongshu.preview import show_preview
+from xiaohongshu.optimizer import optimize_for_max_images
 
 
 def main():
@@ -81,15 +82,46 @@ def main():
     elements = parse_markdown(markdown_text)
     print(f"Parsed {len(elements)} elements")
 
+    # Optimize template if max_images is specified
+    if args.max_images:
+        print(f"\nOptimizing template for max {args.max_images} images...")
+        original_template = template
+        template = optimize_for_max_images(
+            elements,
+            template,
+            args.max_images,
+            estimate_element_height
+        )
+
+        # Show optimization details
+        font_reduction = ((original_template.fonts["normal"]["size"] - template.fonts["normal"]["size"]) /
+                         original_template.fonts["normal"]["size"] * 100)
+        padding_reduction = ((original_template.padding["top"] - template.padding["top"]) /
+                            original_template.padding["top"] * 100)
+
+        if font_reduction > 0 or padding_reduction > 0:
+            print(f"  Reduced fonts by {font_reduction:.1f}%, padding by {padding_reduction:.1f}%")
+        else:
+            print(f"  No optimization needed (content already fits)")
+
     # Chunk elements
-    print("Chunking text...")
+    print("\nChunking text...")
     chunks = chunk_elements(
         elements,
         max_height=template.dimensions["height"],
         estimate_height_func=estimate_element_height,
-        template=template
+        template=template,
+        skip_empty_elements=bool(args.max_images)  # Skip empty elements when optimizing
     )
-    print(f"Created {len(chunks)} chunks")
+
+    # Show result with target comparison if max_images was set
+    if args.max_images:
+        if len(chunks) <= args.max_images:
+            print(f"✓ Generated {len(chunks)} chunks (target: {args.max_images})")
+        else:
+            print(f"⚠ Generated {len(chunks)} chunks (target: {args.max_images} - minimum possible)")
+    else:
+        print(f"Created {len(chunks)} chunks")
 
     # Preview mode
     if args.preview:
@@ -150,6 +182,9 @@ Examples:
   # Custom dimensions
   %(prog)s post.md --width 1080 --height 1440
 
+  # Fit content in 18 images (Xiaohongshu limit)
+  %(prog)s post.md --max-images 18
+
   # Custom styling
   %(prog)s post.md --background "#F5F5F5" --text-color "#333333"
 
@@ -209,6 +244,13 @@ Built-in templates: minimal, bold, colorful
         '--padding',
         type=int,
         help='Override padding on all sides (in pixels)'
+    )
+
+    # Optimization options
+    parser.add_argument(
+        '--max-images',
+        type=int,
+        help='Maximum number of images to generate (auto-optimizes template to fit)'
     )
 
     # Mode flags
