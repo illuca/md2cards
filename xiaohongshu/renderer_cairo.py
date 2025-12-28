@@ -84,7 +84,7 @@ def render_chunks_cairo(chunks: List[Chunk], template, output_dir: str) -> dict:
         try:
             is_last_chunk = (chunk.number == total_chunks)
             output_path = os.path.join(output_dir, f"split_{chunk.number}.png")
-            render_chunk_cairo(chunk, template, is_last_chunk, output_path)
+            render_chunk_cairo(chunk, template, is_last_chunk, total_chunks, output_path)
             rendered_count += 1
         except Exception as e:
             print(f"Error rendering chunk {chunk.number}: {e}")
@@ -97,7 +97,7 @@ def render_chunks_cairo(chunks: List[Chunk], template, output_dir: str) -> dict:
     }
 
 
-def render_chunk_cairo(chunk: Chunk, template, is_last_chunk: bool, output_path: str):
+def render_chunk_cairo(chunk: Chunk, template, is_last_chunk: bool, total_chunks: int, output_path: str):
     """
     Render single chunk to image using Cairo + Pango.
 
@@ -105,6 +105,7 @@ def render_chunk_cairo(chunk: Chunk, template, is_last_chunk: bool, output_path:
         chunk: Chunk object with elements to render
         template: Template object with styling
         is_last_chunk: Whether this is the last chunk in the document
+        total_chunks: Total number of chunks (for progress indicator)
         output_path: Path to save PNG file
     """
     width = template.dimensions["width"]
@@ -118,6 +119,27 @@ def render_chunk_cairo(chunk: Chunk, template, is_last_chunk: bool, output_path:
     # Fill background
     cr.set_source_rgb(*bg_color)
     cr.paint()
+
+    # Render progress indicator in top right corner
+    progress_font_size = int(template.fonts["normal"]["size"] * 0.5)
+    progress_font_desc = Pango.FontDescription(f"PingFang SC {progress_font_size}")
+    progress_color = hex_to_rgb_cairo("#BBBBBB")
+    progress_text = f"{chunk.number}/{total_chunks}"
+
+    layout = PangoCairo.create_layout(cr)
+    layout.set_font_description(progress_font_desc)
+    layout.set_text(progress_text, -1)
+
+    # Get text width for right alignment
+    logical_rect = layout.get_pixel_extents()[1]
+    text_width = logical_rect.width
+
+    progress_x = width - template.padding["right"] - text_width
+    progress_y = template.padding["top"] // 2
+
+    cr.move_to(progress_x, progress_y)
+    cr.set_source_rgb(*progress_color)
+    PangoCairo.show_layout(cr, layout)
 
     # Set up coordinates
     y = template.padding["top"]
