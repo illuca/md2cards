@@ -10,10 +10,15 @@ import argparse
 import os
 import sys
 import time
+
+# Set up library paths for Cairo/Pango (macOS)
+os.environ['DYLD_LIBRARY_PATH'] = f"/opt/homebrew/lib:{os.environ.get('DYLD_LIBRARY_PATH', '')}"
+os.environ['GI_TYPELIB_PATH'] = f"/opt/homebrew/lib/girepository-1.0:{os.environ.get('GI_TYPELIB_PATH', '')}"
+
 from xiaohongshu.chunker import parse_markdown, chunk_elements
 from xiaohongshu.templates import load_template, save_template, create_default_template
-from xiaohongshu.estimator import estimate_element_height
-from xiaohongshu.renderer import render_chunks
+from xiaohongshu.estimator_cairo import estimate_element_height_cairo as estimate_element_height
+from xiaohongshu.renderer_cairo import render_chunks_cairo as render_chunks
 from xiaohongshu.preview import show_preview
 from xiaohongshu.optimizer import optimize_for_max_images
 

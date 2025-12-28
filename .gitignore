@@ -25,3 +25,5 @@ post_fixed*/
 # OS files
 .DS_Store
 Thumbs.db
+
+*test*.png

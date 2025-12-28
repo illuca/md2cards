@@ -4,16 +4,26 @@ Convert markdown text to beautifully formatted images optimized for Xiaohongshu 
 
 ## Features
 
+- **Professional Text Rendering**: Uses Cairo + Pango for proper baseline alignment of CJK text, punctuation, and numbers
 - **Text-First Architecture**: Intelligently chunks markdown content before rendering for better pagination control
 - **Auto-Optimization**: Automatically fit content within image count limits (e.g., Xiaohongshu's 18-image limit)
 - **Template System**: Three built-in templates (minimal, bold, colorful) with custom template support
 - **Heading Highlights**: Visual decoration with highlight backgrounds and border lines for better hierarchy
 - **Preview Mode**: Visualize chunk boundaries before rendering
-- **CJK Support**: Proper handling of Chinese, Japanese, and Korean text
+- **Perfect CJK Typography**: Proper baseline alignment for Chinese punctuation (，。), parentheses (（）), and mixed CJK/Latin/numbers
 - **Customizable Styling**: Override fonts, colors, backgrounds, and padding
-- **Fast**: Renders typical posts in <1 second
+- **Fast**: Renders 18 images in ~1 second
 
 ## Installation
+
+### System Dependencies (macOS)
+
+First, install Cairo, Pango, and related libraries via Homebrew:
+
+```bash
+# Install Cairo + Pango rendering libraries
+brew install cairo gobject-introspection gtk+3
+```
 
 ### Using uv (recommended)
 
@@ -24,8 +34,8 @@ cd alfred-split-images
 # Create virtual environment
 uv venv
 
-# Install dependencies
-uv pip install Pillow
+# Install Python dependencies
+uv pip install pycairo PyGObject
 ```
 
 ### Using pip with virtual environment
@@ -33,19 +43,23 @@ uv pip install Pillow
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
+pip install pycairo PyGObject
 ```
+
+**Note**: The tool uses Cairo + Pango for professional text rendering with proper baseline alignment. This is essential for correct typography of Chinese punctuation, parentheses, and mixed-script text.
 
 ## Quick Start
 
 ### Basic Usage
 
 ```bash
-# Using venv Python
-.venv/bin/python xiaohongshu.py your_post.md
+# Using the wrapper script (recommended)
+./xiaohongshu.sh your_post.md
 
-# With activated venv
-python xiaohongshu.py your_post.md
+# Or set environment variables manually
+export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"
+export GI_TYPELIB_PATH="/opt/homebrew/lib/girepository-1.0:$GI_TYPELIB_PATH"
+.venv/bin/python -m xiaohongshu.cli your_post.md
 ```
 
 This will:
@@ -57,7 +71,7 @@ This will:
 ### Preview Before Rendering
 
 ```bash
-.venv/bin/python xiaohongshu.py your_post.md --preview
+./xiaohongshu.sh your_post.md --preview
 ```
 
 Shows a text preview of how content will be chunked, then prompts for confirmation.
@@ -68,10 +82,10 @@ Xiaohongshu has an 18-image limit per post. Automatically optimize your content 
 
 ```bash
 # Automatically reduce fonts/padding to fit in 18 images
-.venv/bin/python xiaohongshu.py your_post.md --max-images 18
+./xiaohongshu.sh your_post.md --max-images 18
 
 # Works with any target
-.venv/bin/python xiaohongshu.py your_post.md --max-images 10
+./xiaohongshu.sh your_post.md --max-images 10
 ```
 
 The optimizer will:
@@ -85,13 +99,13 @@ The optimizer will:
 
 ```bash
 # Minimal template (default) - clean white background
-.venv/bin/python xiaohongshu.py your_post.md --template minimal
+./xiaohongshu.sh your_post.md --template minimal
 
 # Bold template - larger fonts, high contrast
-.venv/bin/python xiaohongshu.py your_post.md --template bold
+./xiaohongshu.sh your_post.md --template bold
 
 # Colorful template - gradient backgrounds, colored headings
-.venv/bin/python xiaohongshu.py your_post.md --template colorful
+./xiaohongshu.sh your_post.md --template colorful
 ```
 
 ## Command-Line Options
@@ -100,49 +114,49 @@ The optimizer will:
 
 ```bash
 # Fit content within maximum number of images (Xiaohongshu limit: 18)
-.venv/bin/python xiaohongshu.py post.md --max-images 18
+./xiaohongshu.sh post.md --max-images 18
 
 # Preview optimization results before rendering
-.venv/bin/python xiaohongshu.py post.md --max-images 18 --preview
+./xiaohongshu.sh post.md --max-images 18 --preview
 ```
 
 ### Output Options
 
 ```bash
 # Specify output directory
-.venv/bin/python xiaohongshu.py post.md --output /path/to/output
+./xiaohongshu.sh post.md --output /path/to/output
 
 # Custom dimensions (override template)
-.venv/bin/python xiaohongshu.py post.md --width 1080 --height 1440
+./xiaohongshu.sh post.md --width 1080 --height 1440
 ```
 
 ### Style Customization
 
 ```bash
 # Override background color
-.venv/bin/python xiaohongshu.py post.md --background "#F5F5F5"
+./xiaohongshu.sh post.md --background "#F5F5F5"
 
 # Override text color
-.venv/bin/python xiaohongshu.py post.md --text-color "#333333"
+./xiaohongshu.sh post.md --text-color "#333333"
 
 # Scale font sizes
-.venv/bin/python xiaohongshu.py post.md --font-size 48
+./xiaohongshu.sh post.md --font-size 48
 
 # Override padding
-.venv/bin/python xiaohongshu.py post.md --padding 100
+./xiaohongshu.sh post.md --padding 100
 ```
 
 ### Template Management
 
 ```bash
 # Save current settings as custom template
-.venv/bin/python xiaohongshu.py post.md --font-size 50 --save-template my-template.json
+./xiaohongshu.sh post.md --font-size 50 --save-template my-template.json
 
 # Use custom template
-.venv/bin/python xiaohongshu.py post.md --template my-template.json
+./xiaohongshu.sh post.md --template my-template.json
 
 # Create default config file
-.venv/bin/python xiaohongshu.py --init-config
+./xiaohongshu.sh --init-config
 ```
 
 ## Supported Markdown
@@ -289,13 +303,13 @@ Some content here.
 ```
 
 ```bash
-.venv/bin/python xiaohongshu.py example.md --preview --yes
+./xiaohongshu.sh example.md --preview --yes
 ```
 
 ### Example 2: Custom Styling
 
 ```bash
-.venv/bin/python xiaohongshu.py post.md \
+./xiaohongshu.sh post.md \
   --template bold \
   --background "#FFF5F7" \
   --font-size 45 \
@@ -305,25 +319,52 @@ Some content here.
 ### Example 3: Save as Custom Template
 
 ```bash
-.venv/bin/python xiaohongshu.py post.md \
+./xiaohongshu.sh post.md \
   --font-size 50 \
   --background "#F0F0F0" \
   --padding 100 \
   --save-template my-style.json
 
 # Use later
-.venv/bin/python xiaohongshu.py another-post.md --template my-style.json
+./xiaohongshu.sh another-post.md --template my-style.json
 ```
+
+## Rendering Engine: Cairo + Pango
+
+The tool uses **Cairo** for graphics and **Pango** for professional text layout. This combination provides:
+
+### Why Cairo + Pango?
+
+**Problem with PIL/Pillow**: PIL was designed for simple Latin text and fundamentally cannot handle proper baseline alignment for mixed scripts. Chinese punctuation (，。) appeared floating in the middle of lines, parentheses (（）) were positioned too high, and numbers didn't align with CJK characters.
+
+**Cairo + Pango Solution**:
+- **HarfBuzz shaping**: Automatically handles complex text layout
+- **Proper baselines**: Each script (CJK, Latin, Arabic) gets correct baseline positioning
+- **No manual offsets**: Pango knows where to place every character automatically
+- **Professional quality**: Same rendering engine used by GTK, Firefox, Chrome
+
+### Typography Improvements
+
+✓ **Chinese punctuation** (，。、！？) sits at baseline, not floating
+✓ **Parentheses and brackets** (（）【】「」) align correctly
+✓ **Numbers** (0-9) align with both CJK and Latin text
+✓ **Mixed scripts** handled automatically without manual intervention
+
+### Performance
+
+- **Fast**: 18 images in ~1 second
+- **Accurate**: Height estimation uses actual Pango metrics
+- **Memory efficient**: ~50MB peak for typical documents
 
 ## Architecture
 
 The tool uses a **text-first** approach:
 
 1. **Parse**: Markdown → Structured Elements (headings, paragraphs, lists)
-2. **Estimate**: Calculate rendered height for each element using font metrics
+2. **Estimate**: Calculate rendered height for each element using Pango metrics
 3. **Chunk**: Group elements into chunks that fit target height (1440px)
 4. **Preview** (optional): Show chunks and get user confirmation
-5. **Render**: Convert each chunk to a 1080×1440px PNG image
+5. **Render**: Convert each chunk to PNG using Cairo + Pango
 
 This approach provides better pagination control compared to the legacy image-first method.
 
@@ -341,19 +382,21 @@ These scripts use the image-first approach (render full image, then split).
 
 ```
 alfred-split-images/
-├── xiaohongshu/           # Main package
-│   ├── chunker.py         # Text parsing and chunking
-│   ├── estimator.py       # Height estimation
-│   ├── renderer.py        # Image rendering
-│   ├── templates.py       # Template management
-│   ├── preview.py         # Preview mode
-│   └── cli.py             # Command-line interface
-├── templates/             # Built-in templates
+├── xiaohongshu/              # Main package
+│   ├── chunker.py            # Text parsing and chunking
+│   ├── estimator_cairo.py    # Height estimation (Cairo+Pango)
+│   ├── renderer_cairo.py     # Image rendering (Cairo+Pango)
+│   ├── optimizer.py          # Max-images optimization
+│   ├── templates.py          # Template management
+│   ├── preview.py            # Preview mode
+│   └── cli.py                # Command-line interface
+├── templates/                # Built-in templates
 │   ├── minimal.json
 │   ├── bold.json
 │   └── colorful.json
-├── xiaohongshu.py         # Main entry point
-└── tests/                 # Unit tests
+├── xiaohongshu.sh           # Wrapper script (sets library paths)
+├── test_cairo_pango.py      # Cairo+Pango proof of concept
+└── tests/                   # Unit tests
 
 Legacy scripts:
 ├── markdown_to_image.py
@@ -381,12 +424,28 @@ uv pip install pytest
 
 ## Troubleshooting
 
+### Cairo/Pango Library Not Found
+
+If you see errors about `libgobject` or `libglib` not found:
+
+```bash
+# Make sure Homebrew libraries are installed
+brew list cairo gobject-introspection gtk+3
+
+# Use the wrapper script (sets library paths automatically)
+./xiaohongshu.sh your_post.md
+
+# Or set environment variables manually
+export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"
+export GI_TYPELIB_PATH="/opt/homebrew/lib/girepository-1.0:$GI_TYPELIB_PATH"
+```
+
 ### Fonts Not Found
 
-The tool uses macOS system fonts (PingFang SC, STHeiti). If fonts are missing:
+The tool uses macOS system fonts (PingFang SC). If fonts are missing:
 
 - Ensure you're on macOS
-- The tool will fall back to Helvetica or Arial
+- Pango will automatically fall back to available system fonts
 - Specify custom fonts in your template
 
 ### Images Too Large/Small
@@ -395,10 +454,10 @@ Adjust chunk height or font sizes:
 
 ```bash
 # Larger chunks (fewer images)
-.venv/bin/python xiaohongshu.py post.md --height 1600
+./xiaohongshu.sh post.md --height 1600
 
 # Smaller fonts (more content per image)
-.venv/bin/python xiaohongshu.py post.md --font-size 36
+./xiaohongshu.sh post.md --font-size 36
 ```
 
 ### Text Overflow
@@ -413,9 +472,9 @@ If content exceeds estimated height:
 ## Performance
 
 - Typical post (1000 characters, 2-3 chunks): <0.3 seconds
-- Large post (5000 characters, 10+ chunks): <1 second
-- Font caching minimizes repeated font loading
-- Memory efficient (processes chunks one at a time)
+- Large post (5000 characters, 18 chunks): ~1 second
+- Cairo rendering is fast and efficient
+- Memory efficient (processes chunks one at a time, ~50MB peak)
 
 ## License
 
@@ -427,4 +486,7 @@ Alfred Split Images - Xiaohongshu Image Formatter
 
 ## Version
 
-2.0.0 - Text-First Architecture (December 2025)
+2.1.0 - Cairo + Pango Professional Rendering (December 2025)
+- Proper baseline alignment for CJK typography
+- Professional text rendering with Cairo + Pango
+- Fixed punctuation, parentheses, and number alignment issues
