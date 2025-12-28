@@ -16,19 +16,19 @@
       "family": "PingFang SC",
       "size": 88,
       "color": "#000000",
-      "weight": "bold"
+      "weight": "semibold"
     },
     "h2": {
       "family": "PingFang SC",
       "size": 68,
       "color": "#1a1a1a",
-      "weight": "bold"
+      "weight": "semibold"
     },
     "h3": {
       "family": "PingFang SC",
       "size": 56,
       "color": "#2a2a2a",
-      "weight": "semibold"
+      "weight": "medium"
     },
     "normal": {
       "family": "PingFang SC",
@@ -40,18 +40,35 @@
       "family": "PingFang SC",
       "size": 44,
       "color": "#333333",
-      "weight": "medium"
+      "weight": "regular"
     }
   },
   "spacing": {
     "line": 1.6,
-    "paragraph": 1.0
+    "paragraph": 1.0,
+    "list": 0.4
+  },
+  "continuation_header": {
+    "color": "#999999",
+    "size_multiplier": 0.6,
+    "x": 80,
+    "y": 100,
+    "spacing_after": 60
+  },
+  "progress_indicator": {
+    "enabled": true,
+    "color": "#BBBBBB",
+    "size_multiplier": 0.5,
+    "x": null,
+    "y": null
   },
   "heading_decoration": {
     "enabled": true,
     "background": "#FFE66D",
-    "border_color": "#000000",
-    "border_width": 3,
+    "bar_color": "#000000",
+    "bar_width": 5,
+    "bar_height_ratio": 1.0,
+    "bar_y_offset": 0,
     "padding": 15
   }
 }

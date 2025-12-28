@@ -1,0 +1,111 @@
+# Minimal 模板 - 简洁干净的设计风格
+# Template name identifier
+name: minimal
+
+# 图片尺寸（像素）
+# Image dimensions in pixels
+dimensions:
+  width: 1080   # 宽度
+  height: 1440  # 高度
+
+# 背景颜色（十六进制）
+# Background color in hex
+background: "#FFFFFF"
+
+# 内边距（像素）
+# Padding in pixels
+padding:
+  top: 80     # 上边距
+  right: 60   # 右边距
+  bottom: 80  # 下边距
+  left: 60    # 左边距
+
+# 字体配置
+# Font configurations
+fonts:
+  # 一级标题
+  h1:
+    family: "PingFang SC"  # 字体家族
+    size: 52               # 字号（像素）
+    color: "#000000"       # 颜色
+    weight: semibold       # 字重：regular, medium, semibold, bold
+
+  # 二级标题
+  h2:
+    family: "PingFang SC"
+    size: 46
+    color: "#333333"
+    weight: semibold
+
+  # 三级标题
+  h3:
+    family: "PingFang SC"
+    size: 42
+    color: "#333333"
+    weight: medium
+
+  # 正文
+  normal:
+    family: "PingFang SC"
+    size: 40
+    color: "#333333"
+    weight: regular
+
+  # 列表项
+  list:
+    family: "PingFang SC"
+    size: 40
+    color: "#333333"
+    weight: regular
+
+# 间距配置（倍数）
+# Spacing configurations (multipliers)
+spacing:
+  line: 1.5       # 行间距倍数
+  paragraph: 0.8  # 段落间距倍数（相对字号）
+  list: 0.3       # 列表项间距倍数（相对字号）
+
+# 延续标题配置（跨页时显示 "← 上一节标题"）
+# Continuation header configuration (shows "← Previous Section" on continued pages)
+continuation_header:
+  color: "#666666"       # 颜色
+  size_multiplier: 0.6   # 大小倍数（相对于 normal 字号）
+  left: 38               # 距离左边缘的距离（像素）
+  top: 40                # 距离顶部的距离（像素）
+  spacing_after: 40      # 标题后的间距（像素）
+  # 说明：
+  # - left/right: 控制水平位置（二选一，null = 使用默认）
+  # - top/bottom: 控制垂直位置（二选一，null = 使用默认）
+
+# 页码/结束标记配置
+# Progress indicator / end marker configuration
+progress_indicator:
+  enabled: true          # 是否启用
+  color: "#BBBBBB"       # 颜色
+  size_multiplier: 0.5   # 大小倍数（相对于 normal 字号）
+  left: null             # 距离左边缘的距离（null = 自动居中）
+  right: null            # 距离右边缘的距离（null = 使用 left 或默认）
+  top: null              # 距离顶部的距离（null = 使用 bottom 或默认）
+  bottom: 20           # 距离底部的距离（null = 自动底部）
+  # 说明：
+  # - 非最后一页显示 "1/18", "2/18" 等页码
+  # - 最后一页显示 "— 完 —"
+  # - left/right: 控制水平位置（二选一，都为 null = 居中）
+  # - top/bottom: 控制垂直位置（二选一，都为 null = 底部）
+  # 示例：
+  #   left: null, bottom: 40  → 水平居中，距离底部 40 像素
+  #   right: 60, bottom: 60   → 距离右边 60 像素，距离底部 60 像素
+
+# 标题装饰配置（左侧竖条）
+# Heading decoration configuration (left vertical bar)
+heading_decoration:
+  enabled: true             # 是否启用（仅对 h1, h2 生效）
+  background: ""            # 背景颜色（空字符串 = 无背景）
+  bar_color: "#000000"      # 竖条颜色
+  bar_width: 10             # 竖条宽度（像素）
+  bar_height_ratio: 0.7     # 竖条高度比例（相对于标题框高度）
+  bar_y_offset: 15          # 竖条垂直偏移（像素，0 = 与标题顶部对齐）
+  padding: 20               # 文字与竖条之间的内边距（像素）
+  # 说明：
+  # - bar_height 可用绝对像素值代替 bar_height_ratio
+  # - background 可设置颜色来添加标题背景

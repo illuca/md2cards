@@ -120,26 +120,55 @@ def render_chunk_cairo(chunk: Chunk, template, is_last_chunk: bool, total_chunks
     cr.set_source_rgb(*bg_color)
     cr.paint()
 
-    # Render progress indicator in top right corner
-    progress_font_size = int(template.fonts["normal"]["size"] * 0.5)
-    progress_font_desc = Pango.FontDescription(f"PingFang SC {progress_font_size}")
-    progress_color = hex_to_rgb_cairo("#BBBBBB")
-    progress_text = f"{chunk.number}/{total_chunks}"
+    # Render progress indicator (page number) if enabled
+    # On last page, show "— 完 —" instead of page number
+    progress_config = getattr(template, "progress_indicator", {"enabled": True})
 
-    layout = PangoCairo.create_layout(cr)
-    layout.set_font_description(progress_font_desc)
-    layout.set_text(progress_text, -1)
+    if progress_config.get("enabled", True):
+        size_multiplier = progress_config.get("size_multiplier", 0.5)
+        progress_color_hex = progress_config.get("color", "#BBBBBB")
 
-    # Get text width for right alignment
-    logical_rect = layout.get_pixel_extents()[1]
-    text_width = logical_rect.width
+        progress_font_size = int(template.fonts["normal"]["size"] * size_multiplier)
+        progress_font_desc = Pango.FontDescription(f"PingFang SC {progress_font_size}")
+        progress_color = hex_to_rgb_cairo(progress_color_hex)
 
-    progress_x = width - template.padding["right"] - text_width
-    progress_y = template.padding["top"] // 2
+        # Show "— 完 —" on last page, page number on other pages
+        if is_last_chunk:
+            progress_text = "— 完 —"
+        else:
+            progress_text = f"{chunk.number}/{total_chunks}"
 
-    cr.move_to(progress_x, progress_y)
-    cr.set_source_rgb(*progress_color)
-    PangoCairo.show_layout(cr, layout)
+        layout = PangoCairo.create_layout(cr)
+        layout.set_font_description(progress_font_desc)
+        layout.set_text(progress_text, -1)
+
+        # Get text dimensions for positioning
+        logical_rect = layout.get_pixel_extents()[1]
+        text_width = logical_rect.width
+        text_height = logical_rect.height
+
+        # Position: support left/right/top/bottom distances from edges
+        # Horizontal position
+        if "left" in progress_config and progress_config["left"] is not None:
+            progress_x = progress_config["left"]
+        elif "right" in progress_config and progress_config["right"] is not None:
+            progress_x = width - progress_config["right"] - text_width
+        else:
+            # Default: center aligned
+            progress_x = (width - text_width) // 2
+
+        # Vertical position
+        if "top" in progress_config and progress_config["top"] is not None:
+            progress_y = progress_config["top"]
+        elif "bottom" in progress_config and progress_config["bottom"] is not None:
+            progress_y = height - progress_config["bottom"] - text_height
+        else:
+            # Default: bottom, above the bottom padding
+            progress_y = height - template.padding["bottom"] - text_height - 20
+
+        cr.move_to(progress_x, progress_y)
+        cr.set_source_rgb(*progress_color)
+        PangoCairo.show_layout(cr, layout)
 
     # Set up coordinates
     y = template.padding["top"]
@@ -148,20 +177,49 @@ def render_chunk_cairo(chunk: Chunk, template, is_last_chunk: bool, total_chunks
 
     # Render continuation header if needed
     if chunk.is_continuation and chunk.section_heading:
-        small_font_size = int(template.fonts["normal"]["size"] * 0.6)
+        cont_header = getattr(template, "continuation_header", {})
+        size_multiplier = cont_header.get("size_multiplier", 0.6)
+        header_color = cont_header.get("color", "#999999")
+        spacing_after = cont_header.get("spacing_after", 60)
+
+        # Measure text first to calculate position
+        small_font_size = int(template.fonts["normal"]["size"] * size_multiplier)
         ref_font_desc = Pango.FontDescription(f"PingFang SC {small_font_size}")
-        ref_color = hex_to_rgb_cairo("#999999")
+        ref_color = hex_to_rgb_cairo(header_color)
         ref_text = f"← {chunk.section_heading}"
 
-        layout = PangoCairo.create_layout(cr)
-        layout.set_font_description(ref_font_desc)
-        layout.set_text(ref_text, -1)
+        temp_layout = PangoCairo.create_layout(cr)
+        temp_layout.set_font_description(ref_font_desc)
+        temp_layout.set_text(ref_text, -1)
+        temp_rect = temp_layout.get_pixel_extents()[1]
+        header_text_width = temp_rect.width
+        header_text_height = temp_rect.height
 
-        cr.move_to(x_left, y)
+        # Configurable position (use left/right/top/bottom distances from edges)
+        # Horizontal position
+        if "left" in cont_header and cont_header["left"] is not None:
+            header_x = cont_header["left"]
+        elif "right" in cont_header and cont_header["right"] is not None:
+            header_x = width - cont_header["right"] - header_text_width
+        else:
+            # Default: align with content left
+            header_x = x_left
+
+        # Vertical position
+        if "top" in cont_header and cont_header["top"] is not None:
+            header_y = cont_header["top"]
+        elif "bottom" in cont_header and cont_header["bottom"] is not None:
+            header_y = height - cont_header["bottom"] - header_text_height
+        else:
+            # Default: align with top padding
+            header_y = template.padding["top"]
+
+        # Render the text (already created layout above)
+        cr.move_to(header_x, header_y)
         cr.set_source_rgb(*ref_color)
-        PangoCairo.show_layout(cr, layout)
+        PangoCairo.show_layout(cr, temp_layout)
 
-        y += 60
+        y += spacing_after
 
     # Render each element
     has_rendered_content = False
@@ -181,28 +239,6 @@ def render_chunk_cairo(chunk: Chunk, template, is_last_chunk: bool, total_chunks
         if y > height - template.padding["bottom"]:
             print(f"Warning: Chunk {chunk.number} content exceeds estimated height")
 
-    # Add footer marker on last chunk
-    if is_last_chunk:
-        footer_font_size = int(template.fonts["normal"]["size"] * 0.7)
-        footer_font_desc = Pango.FontDescription(f"PingFang SC {footer_font_size}")
-        footer_color = hex_to_rgb_cairo("#CCCCCC")
-        footer_text = "— 完 —"
-
-        layout = PangoCairo.create_layout(cr)
-        layout.set_font_description(footer_font_desc)
-        layout.set_text(footer_text, -1)
-
-        # Get text width for centering
-        logical_rect = layout.get_pixel_extents()[1]
-        text_width = logical_rect.width
-
-        footer_x = (width - text_width) // 2
-        footer_y = height - template.padding["bottom"] - 40
-
-        cr.move_to(footer_x, footer_y)
-        cr.set_source_rgb(*footer_color)
-        PangoCairo.show_layout(cr, layout)
-
     # Save to PNG
     surface.write_to_png(output_path)
     surface.finish()
@@ -211,7 +247,7 @@ def render_chunk_cairo(chunk: Chunk, template, is_last_chunk: bool, total_chunks
 def draw_heading_decoration_cairo(cr, template, x: int, y: int, text: str,
                                    font_desc, content_width: int) -> float:
     """
-    Draw highlight background and borders for heading using Cairo.
+    Draw left vertical bar decoration for heading using Cairo.
 
     Args:
         cr: Cairo context
@@ -226,44 +262,58 @@ def draw_heading_decoration_cairo(cr, template, x: int, y: int, text: str,
         Height of decorated heading
     """
     decoration = template.heading_decoration
+    bar_width = decoration.get("bar_width", decoration.get("border_width", 4))
     padding = decoration["padding"]
 
     # Create layout to measure text
     layout = PangoCairo.create_layout(cr)
     layout.set_font_description(font_desc)
     layout.set_text(text, -1)
-    layout.set_width((content_width - 2 * padding) * Pango.SCALE)
+    # Reserve space for bar and padding
+    text_width = content_width - bar_width - padding * 2
+    layout.set_width(text_width * Pango.SCALE)
 
     # Get text height
     logical_rect = layout.get_pixel_extents()[1]
     text_height = logical_rect.height
 
-    # Calculate decoration box
-    border_width = decoration["border_width"]
+    # Calculate decoration dimensions
     box_width = content_width
     box_height = text_height + 2 * padding
 
-    # Draw background rectangle
-    bg_color = hex_to_rgb_cairo(decoration["background"])
-    cr.set_source_rgb(*bg_color)
-    cr.rectangle(x, y, box_width, box_height)
-    cr.fill()
+    # Draw background rectangle (if enabled)
+    if decoration.get("background"):
+        bg_color = hex_to_rgb_cairo(decoration["background"])
+        cr.set_source_rgb(*bg_color)
+        cr.rectangle(x, y, box_width, box_height)
+        cr.fill()
 
-    # Draw top border
-    border_color = hex_to_rgb_cairo(decoration["border_color"])
-    cr.set_source_rgb(*border_color)
-    cr.rectangle(x, y, box_width, border_width)
-    cr.fill()
+    # Calculate bar height (configurable)
+    # Support both absolute height (bar_height) and ratio (bar_height_ratio)
+    if "bar_height" in decoration:
+        # Use absolute pixel height
+        actual_bar_height = decoration["bar_height"]
+    else:
+        # Use ratio-based height
+        bar_height_ratio = decoration.get("bar_height_ratio", 1.0)
+        actual_bar_height = box_height * bar_height_ratio
 
-    # Draw bottom border
-    cr.rectangle(x, y + box_height - border_width, box_width, border_width)
+    bar_y_offset = decoration.get("bar_y_offset", 0)
+    actual_bar_y = y + bar_y_offset
+
+    # Draw left vertical bar
+    bar_color = hex_to_rgb_cairo(decoration.get("bar_color", decoration.get("border_color", "#000000")))
+    cr.set_source_rgb(*bar_color)
+    cr.rectangle(x, actual_bar_y, bar_width, actual_bar_height)
     cr.fill()
 
     # Draw text
     text_color = hex_to_rgb_cairo(
         template.fonts.get("h1", template.fonts["normal"])["color"]
     )
-    cr.move_to(x + padding, y + padding)
+    text_x = x + bar_width + padding
+    text_y = y + padding
+    cr.move_to(text_x, text_y)
     cr.set_source_rgb(*text_color)
     PangoCairo.show_layout(cr, layout)
 
@@ -300,7 +350,16 @@ def render_element_cairo(cr, element: Element, template,
         else:
             font_config = template.fonts["h2"]
 
-        font_desc = Pango.FontDescription(f"{font_config['family']} Bold {font_config['size']}")
+        # Build font description with proper weight
+        weight = font_config.get("weight", "bold")
+        if weight == "bold":
+            font_desc = Pango.FontDescription(f"{font_config['family']} Bold {font_config['size']}")
+        elif weight == "semibold":
+            font_desc = Pango.FontDescription(f"{font_config['family']} Semibold {font_config['size']}")
+        elif weight == "medium":
+            font_desc = Pango.FontDescription(f"{font_config['family']} Medium {font_config['size']}")
+        else:
+            font_desc = Pango.FontDescription(f"{font_config['family']} {font_config['size']}")
 
         heading_height = draw_heading_decoration_cairo(
             cr, template, x, y, element.text, font_desc, content_width
@@ -323,9 +382,15 @@ def render_element_cairo(cr, element: Element, template,
         font_config = template.fonts["normal"]
 
     # Build font description
-    is_bold = element.is_bold or element.type == "heading"
-    if is_bold:
+    weight = font_config.get("weight", "regular")
+    is_bold = element.is_bold
+
+    if is_bold or weight == "bold":
         font_desc = Pango.FontDescription(f"{font_config['family']} Bold {font_config['size']}")
+    elif weight == "semibold":
+        font_desc = Pango.FontDescription(f"{font_config['family']} Semibold {font_config['size']}")
+    elif weight == "medium":
+        font_desc = Pango.FontDescription(f"{font_config['family']} Medium {font_config['size']}")
     else:
         font_desc = Pango.FontDescription(f"{font_config['family']} {font_config['size']}")
 
@@ -369,7 +434,12 @@ def render_element_cairo(cr, element: Element, template,
     logical_rect = layout.get_pixel_extents()[1]
     text_height = logical_rect.height
 
-    # Add paragraph spacing
-    total_height = text_height + font_config["size"] * template.spacing["paragraph"]
+    # Add spacing - use list spacing for list items, paragraph spacing otherwise
+    if element.type == "list_item":
+        spacing_multiplier = template.spacing.get("list", template.spacing["paragraph"] * 0.4)
+    else:
+        spacing_multiplier = template.spacing["paragraph"]
+
+    total_height = text_height + font_config["size"] * spacing_multiplier
 
     return total_height

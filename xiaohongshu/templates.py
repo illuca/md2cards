@@ -7,6 +7,7 @@ Loads and manages rendering templates for different Xiaohongshu styles.
 """
 
 import json
+import yaml
 import os
 from typing import Dict, Any, Optional
 
@@ -31,6 +32,22 @@ class Template:
         self.padding = config["padding"]
         self.fonts = config["fonts"]
         self.spacing = config["spacing"]
+
+        # Continuation header configuration (optional)
+        self.continuation_header = config.get("continuation_header", {
+            "color": "#999999",
+            "size_multiplier": 0.6,
+            "x": self.padding.get("left", 60),
+            "y": self.padding.get("top", 80),
+            "spacing_after": 60
+        })
+
+        # Progress indicator (page number) configuration (optional)
+        self.progress_indicator = config.get("progress_indicator", {
+            "enabled": True,
+            "color": "#BBBBBB",
+            "size_multiplier": 0.5
+        })
 
         # Heading decoration configuration (optional)
         self.heading_decoration = config.get("heading_decoration", {
@@ -76,10 +93,16 @@ class Template:
 
         # Validate heading decoration if enabled
         if self.heading_decoration.get("enabled"):
-            required_decoration = ["background", "border_color", "border_width", "padding"]
-            for key in required_decoration:
-                if key not in self.heading_decoration:
-                    raise ValueError(f"Template heading_decoration missing {key}")
+            # Check for required padding
+            if "padding" not in self.heading_decoration:
+                raise ValueError("Template heading_decoration missing padding")
+
+            # Support both old (border_color/border_width) and new (bar_color/bar_width) naming
+            has_old_style = "border_color" in self.heading_decoration or "border_width" in self.heading_decoration
+            has_new_style = "bar_color" in self.heading_decoration or "bar_width" in self.heading_decoration
+
+            if not (has_old_style or has_new_style):
+                raise ValueError("Template heading_decoration missing bar_color/bar_width (or legacy border_color/border_width)")
 
     def get_content_width(self) -> int:
         """Calculate content area width (after padding)"""
@@ -98,6 +121,8 @@ class Template:
             "padding": self.padding,
             "fonts": self.fonts,
             "spacing": self.spacing,
+            "continuation_header": self.continuation_header,
+            "progress_indicator": self.progress_indicator,
             "heading_decoration": self.heading_decoration,
         }
 
@@ -107,7 +132,7 @@ def load_template(name_or_path: str) -> Template:
     Load template by name or from file path.
 
     Built-in templates: 'minimal', 'bold', 'colorful'
-    Custom templates: provide path to JSON file
+    Custom templates: provide path to YAML or JSON file
 
     Args:
         name_or_path: Template name or file path
@@ -117,15 +142,17 @@ def load_template(name_or_path: str) -> Template:
 
     Raises:
         FileNotFoundError: If template file not found
-        ValueError: If template JSON is invalid
+        ValueError: If template YAML/JSON is invalid
     """
     # Check if it's a built-in template
     builtin_templates = ["minimal", "bold", "colorful"]
 
     if name_or_path in builtin_templates:
-        # Load built-in template
+        # Load built-in template (try YAML first, fallback to JSON)
         template_dir = os.path.join(os.path.dirname(__file__), "..", "templates")
-        template_path = os.path.join(template_dir, f"{name_or_path}.json")
+        template_path = os.path.join(template_dir, f"{name_or_path}.yaml")
+        if not os.path.exists(template_path):
+            template_path = os.path.join(template_dir, f"{name_or_path}.json")
     else:
         # Treat as file path
         template_path = name_or_path
@@ -139,12 +166,15 @@ def load_template(name_or_path: str) -> Template:
         print(f"Warning: Template '{name_or_path}' not found, using 'minimal'")
         return load_template("minimal")
 
-    # Load JSON
+    # Load YAML or JSON based on file extension
     try:
         with open(template_path, 'r', encoding='utf-8') as f:
-            config = json.load(f)
-    except json.JSONDecodeError as e:
-        raise ValueError(f"Invalid JSON in template file: {e}")
+            if template_path.endswith('.yaml') or template_path.endswith('.yml'):
+                config = yaml.safe_load(f)
+            else:
+                config = json.load(f)
+    except (json.JSONDecodeError, yaml.YAMLError) as e:
+        raise ValueError(f"Invalid YAML/JSON in template file: {e}")
 
     # Create and return template
     return Template(config)
@@ -152,20 +182,23 @@ def load_template(name_or_path: str) -> Template:
 
 def save_template(template: Template, output_path: str):
     """
-    Save template to JSON file.
+    Save template to YAML or JSON file.
 
     Args:
         template: Template object to save
-        output_path: Path to save JSON file
+        output_path: Path to save file (extension determines format: .yaml/.yml or .json)
     """
     output_path = os.path.expanduser(output_path)
 
     # Ensure directory exists
     os.makedirs(os.path.dirname(output_path) or '.', exist_ok=True)
 
-    # Save JSON
+    # Save YAML or JSON based on file extension
     with open(output_path, 'w', encoding='utf-8') as f:
-        json.dump(template.to_dict(), f, indent=2, ensure_ascii=False)
+        if output_path.endswith('.yaml') or output_path.endswith('.yml'):
+            yaml.dump(template.to_dict(), f, default_flow_style=False, allow_unicode=True, sort_keys=False)
+        else:
+            json.dump(template.to_dict(), f, indent=2, ensure_ascii=False)
 
 
 def create_default_template() -> Template:

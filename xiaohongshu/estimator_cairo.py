@@ -44,9 +44,15 @@ def estimate_element_height_cairo(element, template) -> float:
         font_config = template.fonts["normal"]
 
     # Build font description
-    is_bold = element.is_bold or element.type == "heading"
-    if is_bold:
+    weight = font_config.get("weight", "regular")
+    is_bold = element.is_bold
+
+    if is_bold or weight == "bold":
         font_desc = Pango.FontDescription(f"{font_config['family']} Bold {font_config['size']}")
+    elif weight == "semibold":
+        font_desc = Pango.FontDescription(f"{font_config['family']} Semibold {font_config['size']}")
+    elif weight == "medium":
+        font_desc = Pango.FontDescription(f"{font_config['family']} Medium {font_config['size']}")
     else:
         font_desc = Pango.FontDescription(f"{font_config['family']} {font_config['size']}")
 
@@ -60,12 +66,14 @@ def estimate_element_height_cairo(element, template) -> float:
     if element.type == "list_item":
         content_width -= 50  # Space for bullet/number
 
-    # For decorated headings, account for padding
+    # For decorated headings, account for bar width and padding
     if (element.type == "heading" and
         element.level in [1, 2] and
         template.heading_decoration.get("enabled", False)):
-        decoration_padding = template.heading_decoration["padding"]
-        content_width -= 2 * decoration_padding
+        decoration = template.heading_decoration
+        bar_width = decoration.get("bar_width", decoration.get("border_width", 4))
+        decoration_padding = decoration["padding"]
+        content_width -= bar_width + 2 * decoration_padding
 
     # Create temporary Cairo surface for measurement
     temp_surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1)
@@ -84,15 +92,20 @@ def estimate_element_height_cairo(element, template) -> float:
     # Clean up
     temp_surface.finish()
 
-    # Add paragraph spacing
-    total_height = text_height + font_config["size"] * template.spacing["paragraph"]
+    # Add spacing - use list spacing for list items, paragraph spacing otherwise
+    if element.type == "list_item":
+        spacing_multiplier = template.spacing.get("list", template.spacing["paragraph"] * 0.4)
+    else:
+        spacing_multiplier = template.spacing["paragraph"]
+
+    total_height = text_height + font_config["size"] * spacing_multiplier
 
     # Add decoration overhead for decorated headings
     if (element.type == "heading" and
         element.level in [1, 2] and
         template.heading_decoration.get("enabled", False)):
         decoration = template.heading_decoration
-        decoration_overhead = 2 * (decoration["border_width"] + decoration["padding"])
+        decoration_overhead = 2 * decoration["padding"]
         total_height += decoration_overhead
 
     return total_height

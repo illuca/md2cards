@@ -1,0 +1,91 @@
+# Colorful 模板 - 多彩活泼的设计风格
+# Template name identifier
+name: colorful
+
+# 图片尺寸
+dimensions:
+  width: 1080
+  height: 1440
+
+# 背景颜色（淡粉色背景）
+background: "#FFF5F7"
+
+# 内边距
+padding:
+  top: 90
+  right: 70
+  bottom: 90
+  left: 70
+
+# 字体配置（多彩的颜色方案）
+fonts:
+  # 一级标题 - 粉红色
+  h1:
+    family: "PingFang SC"
+    size: 76
+    color: "#E91E63"      # Material Design Pink
+    weight: semibold
+
+  # 二级标题 - 紫色
+  h2:
+    family: "PingFang SC"
+    size: 60
+    color: "#9C27B0"      # Material Design Purple
+    weight: medium
+
+  # 三级标题 - 深紫色
+  h3:
+    family: "PingFang SC"
+    size: 52
+    color: "#673AB7"      # Material Design Deep Purple
+    weight: medium
+
+  # 正文 - 深灰色（保持可读性）
+  normal:
+    family: "PingFang SC"
+    size: 42
+    color: "#424242"
+    weight: regular
+
+  # 列表项
+  list:
+    family: "PingFang SC"
+    size: 42
+    color: "#424242"
+    weight: regular
+
+# 间距配置
+spacing:
+  line: 1.55
+  paragraph: 0.9
+  list: 0.35
+
+# 延续标题配置
+continuation_header:
+  color: "#666666"
+  size_multiplier: 0.6
+  left: 70           # 距离左边缘 70 像素
+  top: 90            # 距离顶部 90 像素
+  spacing_after: 60
+
+# 页码/结束标记配置
+progress_indicator:
+  enabled: true
+  color: "#BBBBBB"
+  size_multiplier: 0.5
+  left: null   # null = 自动居中
+  right: null
+  top: null
+  bottom: null  # null = 自动底部
+
+# 标题装饰（禁用，使用彩色文字本身）
+heading_decoration:
+  enabled: false         # 彩色模板不使用竖条装饰
+  background: ""
+  bar_color: "#E91E63"   # 如果启用，使用粉红色
+  bar_width: 4
+  bar_height_ratio: 1.0
+  bar_y_offset: 0
+  padding: 12
+  # 说明：此模板依靠彩色文字本身来突出标题，
+  # 如需启用装饰，将 enabled 改为 true

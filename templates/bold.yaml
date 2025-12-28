@@ -1,0 +1,89 @@
+# Bold 模板 - 醒目大胆的设计风格
+# Template name identifier
+name: bold
+
+# 图片尺寸（像素）
+dimensions:
+  width: 1080
+  height: 1440
+
+# 背景颜色（浅灰色背景更有层次感）
+background: "#F8F8F8"
+
+# 内边距（更大的边距营造舒适感）
+padding:
+  top: 100
+  right: 80
+  bottom: 100
+  left: 80
+
+# 字体配置（更大的字号，更醒目）
+fonts:
+  # 一级标题 - 超大字号
+  h1:
+    family: "PingFang SC"
+    size: 88           # 比 minimal 大很多
+    color: "#000000"
+    weight: semibold
+
+  # 二级标题
+  h2:
+    family: "PingFang SC"
+    size: 68
+    color: "#1a1a1a"
+    weight: semibold
+
+  # 三级标题
+  h3:
+    family: "PingFang SC"
+    size: 56
+    color: "#2a2a2a"
+    weight: medium
+
+  # 正文
+  normal:
+    family: "PingFang SC"
+    size: 44
+    color: "#333333"
+    weight: regular
+
+  # 列表项
+  list:
+    family: "PingFang SC"
+    size: 44
+    color: "#333333"
+    weight: regular
+
+# 间距配置（更宽松的间距）
+spacing:
+  line: 1.6          # 更大的行间距
+  paragraph: 1.0     # 更大的段落间距
+  list: 0.4          # 列表间距
+
+# 延续标题配置
+continuation_header:
+  color: "#999999"
+  size_multiplier: 0.6
+  left: 80           # 距离左边缘 80 像素（与左边距对齐）
+  top: 100           # 距离顶部 100 像素（与顶部边距对齐）
+  spacing_after: 60
+
+# 页码/结束标记配置
+progress_indicator:
+  enabled: true
+  color: "#BBBBBB"
+  size_multiplier: 0.5
+  left: null   # null = 自动居中
+  right: null
+  top: null
+  bottom: null  # null = 自动底部
+
+# 标题装饰（亮黄色背景 + 黑色竖条）
+heading_decoration:
+  enabled: true
+  background: "#FFE66D"      # 醒目的黄色背景
+  bar_color: "#000000"       # 黑色竖条
+  bar_width: 5               # 较细的竖条
+  bar_height_ratio: 1.0      # 竖条占满整个标题高度
+  bar_y_offset: 0            # 与标题顶部对齐
+  padding: 15                # 紧凑的内边距
