@@ -46,5 +46,8 @@
   "spacing": {
     "line": 1.55,
     "paragraph": 0.9
+  },
+  "heading_decoration": {
+    "enabled": false
   }
 }

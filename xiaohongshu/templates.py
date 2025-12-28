@@ -32,6 +32,11 @@ class Template:
         self.fonts = config["fonts"]
         self.spacing = config["spacing"]
 
+        # Heading decoration configuration (optional)
+        self.heading_decoration = config.get("heading_decoration", {
+            "enabled": False  # Disabled by default for backward compatibility
+        })
+
         # Validate required fields
         self._validate()
 
@@ -69,6 +74,13 @@ class Template:
             if "color" not in font_config:
                 raise ValueError(f"Template font '{font_key}' missing color")
 
+        # Validate heading decoration if enabled
+        if self.heading_decoration.get("enabled"):
+            required_decoration = ["background", "border_color", "border_width", "padding"]
+            for key in required_decoration:
+                if key not in self.heading_decoration:
+                    raise ValueError(f"Template heading_decoration missing {key}")
+
     def get_content_width(self) -> int:
         """Calculate content area width (after padding)"""
         return self.dimensions["width"] - self.padding["left"] - self.padding["right"]
@@ -86,6 +98,7 @@ class Template:
             "padding": self.padding,
             "fonts": self.fonts,
             "spacing": self.spacing,
+            "heading_decoration": self.heading_decoration,
         }
 
 

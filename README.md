@@ -7,6 +7,7 @@ Convert markdown text to beautifully formatted images optimized for Xiaohongshu 
 - **Text-First Architecture**: Intelligently chunks markdown content before rendering for better pagination control
 - **Auto-Optimization**: Automatically fit content within image count limits (e.g., Xiaohongshu's 18-image limit)
 - **Template System**: Three built-in templates (minimal, bold, colorful) with custom template support
+- **Heading Highlights**: Visual decoration with highlight backgrounds and border lines for better hierarchy
 - **Preview Mode**: Visualize chunk boundaries before rendering
 - **CJK Support**: Proper handling of Chinese, Japanese, and Korean text
 - **Customizable Styling**: Override fonts, colors, backgrounds, and padding
@@ -228,6 +229,43 @@ Templates are JSON files with the following structure:
   "spacing": {
     "line": 1.5,
     "paragraph": 0.8
+  },
+  "heading_decoration": {
+    "enabled": true,
+    "background": "#E8F5AA",
+    "border_color": "#000000",
+    "border_width": 2,
+    "padding": 12
+  }
+}
+```
+
+### Heading Decoration
+
+Headings can be visually enhanced with highlight backgrounds and border lines to improve visual hierarchy:
+
+```json
+{
+  "heading_decoration": {
+    "enabled": true,            // Enable/disable decoration
+    "background": "#E8F5AA",    // Highlight background color
+    "border_color": "#000000",  // Top/bottom border color
+    "border_width": 2,          // Border thickness (px)
+    "padding": 12              // Internal padding (px)
+  }
+}
+```
+
+**Built-in template styles**:
+- **minimal**: Clean yellow-green highlight (`#E8F5AA`) with 2px borders
+- **bold**: Saturated yellow highlight (`#FFE66D`) with 3px borders
+- **colorful**: Decoration disabled (uses gradient text colors instead)
+
+**To disable decoration** in a custom template:
+```json
+{
+  "heading_decoration": {
+    "enabled": false
   }
 }
 ```

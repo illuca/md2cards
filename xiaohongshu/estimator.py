@@ -211,6 +211,13 @@ def estimate_element_height(element, template) -> float:
     if element.type == "list_item":
         content_width -= 50  # Space for bullet and indent
 
+    # For decorated headings, reduce content width for decoration padding
+    if (element.type == "heading" and
+        element.level in [1, 2] and
+        template.heading_decoration.get("enabled", False)):
+        decoration_padding = template.heading_decoration["padding"]
+        content_width -= 2 * decoration_padding  # Left and right padding
+
     # Wrap text
     lines = wrap_text(element.text, font, content_width)
 
@@ -220,5 +227,14 @@ def estimate_element_height(element, template) -> float:
 
     # Add paragraph spacing after element
     total_height += font_config["size"] * template.spacing["paragraph"]
+
+    # Add decoration overhead for decorated headings
+    if (element.type == "heading" and
+        element.level in [1, 2] and
+        template.heading_decoration.get("enabled", False)):
+        # Add decoration overhead (borders + padding on both sides)
+        decoration = template.heading_decoration
+        decoration_overhead = 2 * (decoration["border_width"] + decoration["padding"])
+        total_height += decoration_overhead
 
     return total_height

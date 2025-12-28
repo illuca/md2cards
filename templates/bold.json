@@ -46,5 +46,12 @@
   "spacing": {
     "line": 1.6,
     "paragraph": 1.0
+  },
+  "heading_decoration": {
+    "enabled": true,
+    "background": "#FFE66D",
+    "border_color": "#000000",
+    "border_width": 3,
+    "padding": 15
   }
 }

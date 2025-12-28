@@ -150,6 +150,69 @@ def render_chunk(chunk: Chunk, template, is_last_chunk: bool = False) -> Image.I
     return image
 
 
+def draw_heading_decoration(draw: ImageDraw.Draw, template, x: int, y: int,
+                            text: str, font, content_width: int) -> float:
+    """
+    Draw highlight background and borders for heading.
+
+    Args:
+        draw: PIL ImageDraw object
+        template: Template with decoration config
+        x: Left x coordinate
+        y: Top y coordinate
+        text: Heading text
+        font: Font to use
+        content_width: Available width
+
+    Returns:
+        Height of decorated heading (including decoration overhead)
+    """
+    decoration = template.heading_decoration
+
+    # Calculate text dimensions
+    padding = decoration["padding"]
+    lines = wrap_text(text, font, content_width - 2 * padding)
+    line_height = font.size * template.spacing["line"]
+    text_height = len(lines) * line_height
+
+    # Calculate decoration box dimensions
+    border_width = decoration["border_width"]
+    box_width = content_width
+    box_height = text_height + 2 * padding
+
+    # Draw background rectangle
+    bg_color = hex_to_rgb(decoration["background"])
+    draw.rectangle(
+        [(x, y), (x + box_width, y + box_height)],
+        fill=bg_color
+    )
+
+    # Draw top border
+    border_color = hex_to_rgb(decoration["border_color"])
+    draw.rectangle(
+        [(x, y), (x + box_width, y + border_width)],
+        fill=border_color
+    )
+
+    # Draw bottom border
+    draw.rectangle(
+        [(x, y + box_height - border_width), (x + box_width, y + box_height)],
+        fill=border_color
+    )
+
+    # Draw text (positioned with padding from borders)
+    text_y = y + border_width + padding
+    text_x = x + padding
+    text_color = hex_to_rgb(template.fonts.get("h1", template.fonts["normal"])["color"])
+
+    for line in lines:
+        draw.text((text_x, text_y), line, fill=text_color, font=font)
+        text_y += line_height
+
+    # Return total height of decorated heading
+    return box_height
+
+
 def render_element(draw: ImageDraw.Draw, element: Element, template,
                    x: int, y: int, content_width: int) -> float:
     """
@@ -166,6 +229,27 @@ def render_element(draw: ImageDraw.Draw, element: Element, template,
     Returns:
         Height of rendered element
     """
+    # Check if this is a decorated heading (h1 or h2 with decoration enabled)
+    is_decorated_heading = (
+        element.type == "heading" and
+        element.level in [1, 2] and
+        template.heading_decoration.get("enabled", False)
+    )
+
+    if is_decorated_heading:
+        # Use decorated rendering
+        font = get_font(template, element.type, is_bold=True)
+        heading_height = draw_heading_decoration(
+            draw, template, x, y, element.text, font, content_width
+        )
+        # Add paragraph spacing after decorated heading
+        if element.level == 1:
+            font_config = template.fonts["h1"]
+        else:
+            font_config = template.fonts["h2"]
+        return heading_height + font_config["size"] * template.spacing["paragraph"]
+
+    # Standard rendering for non-decorated elements
     # Get font configuration
     if element.type == "heading":
         if element.level == 1:
