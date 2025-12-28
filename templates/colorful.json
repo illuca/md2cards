@@ -1,0 +1,50 @@
+{
+  "name": "colorful",
+  "dimensions": {
+    "width": 1080,
+    "height": 1440
+  },
+  "background": "#FFF5F7",
+  "padding": {
+    "top": 90,
+    "right": 70,
+    "bottom": 90,
+    "left": 70
+  },
+  "fonts": {
+    "h1": {
+      "family": "PingFang SC",
+      "size": 76,
+      "color": "#E91E63",
+      "weight": "bold"
+    },
+    "h2": {
+      "family": "PingFang SC",
+      "size": 60,
+      "color": "#9C27B0",
+      "weight": "bold"
+    },
+    "h3": {
+      "family": "PingFang SC",
+      "size": 52,
+      "color": "#673AB7",
+      "weight": "semibold"
+    },
+    "normal": {
+      "family": "PingFang SC",
+      "size": 42,
+      "color": "#424242",
+      "weight": "regular"
+    },
+    "list": {
+      "family": "PingFang SC",
+      "size": 42,
+      "color": "#424242",
+      "weight": "regular"
+    }
+  },
+  "spacing": {
+    "line": 1.55,
+    "paragraph": 0.9
+  }
+}

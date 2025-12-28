@@ -1,0 +1,25 @@
+# Development tools
+.venv/
+.claude/
+.cursor/
+.gemini/
+openspec/
+AGENTS.md
+CLAUDE.md
+
+# Generated output
+split_images/
+*_output/
+post_fixed*/
+
+# Python
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+
+# OS files
+.DS_Store
+Thumbs.db
